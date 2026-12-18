@@ -3,122 +3,316 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analisis Pola Fibonacci - Indonesia Tourism Dataset</title>
-  <link rel="stylesheet" href="aka.css" />
-  <!-- Library Chart.js untuk visualisasi grafik -->
+  <title>Tubes AKA 126 - Fibonacci Pariwisata</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>Analisis Kompleksitas Algoritma: Pola Fibonacci & Data Wisata</h1>
-      <p>
-        Perbandingan efisiensi algoritma <strong>Iteratif O(n)</strong> vs 
-        <strong>Rekursif O(2ⁿ)</strong> dengan data asli dari 
-        <em>Indonesia Tourism Destination Dataset (Kaggle)</em>.
+<body class="bg-gray-100 text-gray-800 min-h-screen p-4 md:p-8">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="bg-white p-6 rounded-xl shadow">
+      <h1 class="text-2xl font-bold text-gray-900">
+        Analisis Kompleksitas Algoritma: Fibonacci (Iteratif vs Rekursif)
+      </h1>
+      <p class="text-sm text-gray-600 mt-1">
+        Studi Kasus Topik 126 — Domain Pariwisata (<span class="font-medium">package_tourism.csv</span>)
       </p>
-    </header>
+      <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 mt-3">
+        Catatan: File <code class="font-semibold">package_tourism.csv</code> berisi paket & destinasi wisata (bukan data kunjungan tahunan asli), jadi di sini dipakai untuk mengambil konteks skala <code class="font-semibold">n</code> serta ilustrasi perbandingan waktu eksekusi.
+      </p>
+    </div>
 
-    <!-- Panel Kontrol Input (Fitur 2 & 3) -->
-    <section class="card controls">
-      <h2>Pengaturan Eksperimen</h2>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="destination">Data Real Kaggle (Distribusi Rating 1–5):</label>
-          <select id="destination">
-            <option value="parangtritis">Pantai Parangtritis (Yogyakarta - 39 ulasan)</option>
-            <option value="lalakon">Gunung Lalakon (Bandung - 39 ulasan)</option>
-            <option value="gerejamaria">Gereja Perawan Maria Tak Berdosa (Surabaya - 38 ulasan)</option>
-            <option value="kesirat">Pantai Kesirat (Yogyakarta - 37 ulasan)</option>
-            <option value="sungaimudal">Taman Sungai Mudal (Yogyakarta - 36 ulasan)</option>
-            <option value="perkota">Agregasi Total Rating 5 Kota (10.000 data)</option>
+    <!-- Kontrol Utama -->
+    <div class="bg-white p-6 rounded-xl shadow space-y-4">
+      <h2 class="text-lg font-semibold">Pengaturan Uji</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Metode</label>
+          <select id="mode" class="w-full border rounded-lg px-3 py-2 bg-white">
+            <option value="both">Iteratif vs Rekursif</option>
+            <option value="iter">Iteratif saja O(n)</option>
+            <option value="rec">Rekursif saja O(2^n)</option>
           </select>
         </div>
 
-        <div class="form-group">
-          <label for="algorithm">Pilih Algoritma:</label>
-          <select id="algorithm">
-            <option value="both">Keduanya (Perbandingan)</option>
-            <option value="iterative">Iteratif — O(n)</option>
-            <option value="recursive">Rekursif — O(2ⁿ)</option>
+        <div>
+          <label class="block text-sm font-medium mb-1">Input n Tunggal</label>
+          <input id="singleN" type="number" value="25" min="0" max="10000" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Konteks Kota (CSV)</label>
+          <select id="citySelect" class="w-full border rounded-lg px-3 py-2 bg-white">
+            <option value="73">Bandung (73 destinasi unik)</option>
+            <option value="70">Yogyakarta (70 destinasi unik)</option>
+            <option value="57">Jakarta (57 destinasi unik)</option>
+            <option value="53">Semarang (53 destinasi unik)</option>
+            <option value="48">Surabaya (48 destinasi unik)</option>
           </select>
         </div>
+      </div>
 
-        <div class="form-group">
-          <label for="inputSize">Input Size Maksimal (n): <span id="nValue">30</span></label>
-          <input type="range" id="inputSize" min="5" max="38" value="30" />
-          <small class="hint">*Rekursif murni dibatasi maks n = 38 agar browser tidak hang.</small>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium mb-1">Daftar Input Uji (pisahkan koma)</label>
+          <input id="listN" type="text" value="1, 5, 10, 15, 20, 25, 30, 35" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Upload package_tourism.csv</label>
+          <input id="csvInput" type="file" accept=".csv" class="w-full text-sm border rounded-lg p-1.5 bg-gray-50" />
         </div>
       </div>
 
-      <div class="actions">
-        <button id="runBtn">Jalankan Analisis</button>
-        <button id="resetBtn" class="secondary">Reset</button>
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button id="runListBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium cursor-pointer">
+          Jalankan Benchmark
+        </button>
+        <button id="runSingleBtn" class="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg font-medium cursor-pointer">
+          Uji n Tunggal
+        </button>
+        <button id="useCityBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium cursor-pointer">
+          Pakai n Kota (max 38)
+        </button>
+        <button id="exportBtn" class="bg-slate-200 hover:bg-slate-300 text-gray-800 px-4 py-2 rounded-lg font-medium cursor-pointer">
+          Download CSV
+        </button>
       </div>
-    </section>
 
-    <!-- Ringkasan Kompleksitas & Kesesuaian -->
-    <section class="stats-grid" id="summarySection" style="display: none;">
-      <div class="stat-card">
-        <h3>Waktu Iteratif (n terakhir)</h3>
-        <p id="statIter">-</p>
-        <span class="badge iter">O(n) Linear</span>
-      </div>
-      <div class="stat-card">
-        <h3>Waktu Rekursif (n terakhir)</h3>
-        <p id="statRec">-</p>
-        <span class="badge rec">O(2ⁿ) Eksponensial</span>
-      </div>
-      <div class="stat-card">
-        <h3>Skor Kesesuaian Pola</h3>
-        <p id="statFit">-</p>
-        <span class="badge fit">vs Pola Fibonacci [1,1,2,3,5]</span>
-      </div>
-    </section>
+      <p id="infoText" class="text-sm text-gray-600"></p>
+    </div>
 
-    <!-- Visualisasi Grafik (Fitur 5) -->
-    <section class="card">
-      <h2>Grafik Perbandingan Running Time (ms)</h2>
-      <div class="chart-container">
-        <canvas id="timeChart"></canvas>
+    <!-- Grafik -->
+    <div class="bg-white p-6 rounded-xl shadow">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold">Grafik Running Time (ms)</h2>
+        <button id="toggleLogBtn" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg font-medium cursor-pointer">
+          Skala: Linear
+        </button>
       </div>
-    </section>
-
-    <section class="card">
-      <h2>Grafik Kesesuaian Data Wisata vs Pola Fibonacci</h2>
-      <div class="chart-container">
-        <canvas id="trendChart"></canvas>
+      <div class="h-72">
+        <canvas id="chartCanvas"></canvas>
       </div>
-    </section>
+    </div>
 
-    <!-- Tabel Hasil (Fitur 4) -->
-    <section class="card">
-      <h2>Tabel Perbandingan Running Time & Nilai Fibonacci</h2>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Input Size (n)</th>
-              <th>Nilai Fibonacci F(n)</th>
-              <th>Waktu Iteratif (ms)</th>
-              <th>Waktu Rekursif (ms)</th>
-              <th>Selisih (Rekursif - Iteratif)</th>
-            </tr>
-          </thead>
-          <tbody id="resultTableBody">
-            <tr>
-              <td colspan="5" style="text-align: center;">Klik "Jalankan Analisis" untuk melihat hasil.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <footer>
-      <p>Tugas Besar Analisis Kompleksitas Algoritma — Semester Ganjil 2026/2027</p>
-    </footer>
+    <!-- Tabel Hasil -->
+    <div class="bg-white p-6 rounded-xl shadow overflow-x-auto">
+      <h2 class="text-lg font-semibold mb-3">Tabel Hasil</h2>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="border-b bg-gray-50">
+            <th class="p-2">n</th>
+            <th class="p-2">F(n)</th>
+            <th class="p-2">Iteratif (ms)</th>
+            <th class="p-2">Rekursif (ms)</th>
+            <th class="p-2">Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
   </div>
 
-  <script src="aka.js"></script>
+  <script>
+    const REC_LIMIT = 38; // batas aman biar browser nggak hang
+    let lastRows = [];
+    let isLogScale = false;
+    let chart;
+
+    function fibIter(n) {
+      if (n <= 0) return 0n;
+      if (n === 1) return 1n;
+      let a = 0n, b = 1n;
+      for (let i = 2; i <= n; i++) {
+        const c = a + b;
+        a = b;
+        b = c;
+      }
+      return b;
+    }
+
+    function fibRec(n) {
+      if (n <= 0) return 0;
+      if (n === 1) return 1;
+      return fibRec(n - 1) + fibRec(n - 2);
+    }
+
+    function measure(fn, n, repeat = 3) {
+      fn(n); // warm up
+      const t0 = performance.now();
+      let res;
+      for (let i = 0; i < repeat; i++) res = fn(n);
+      return { ms: (performance.now() - t0) / repeat, res };
+    }
+
+    function formatFib(val) {
+      const s = val.toString();
+      return s.length > 16 ? s.slice(0, 7) + '...' + s.slice(-5) + ` (${s.length} digit)` : s;
+    }
+
+    function runBenchmark(numbers) {
+      const mode = document.getElementById('mode').value;
+      const rows = [];
+      let skipped = 0;
+
+      for (const raw of numbers) {
+        const n = Math.max(0, Math.min(10000, parseInt(raw, 10)));
+        if (Number.isNaN(n)) continue;
+
+        let iterMs = null;
+        let recMs = null;
+        let note = 'OK';
+        const fibVal = fibIter(n);
+
+        if (mode === 'both' || mode === 'iter') {
+          iterMs = measure(fibIter, n).ms;
+        }
+
+        if (mode === 'both' || mode === 'rec') {
+          if (n <= REC_LIMIT) {
+            recMs = measure(fibRec, n).ms;
+          } else {
+            skipped++;
+            note = `Rekursif skip (> ${REC_LIMIT})`;
+          }
+        }
+
+        rows.push({ n, fibVal, iterMs, recMs, note });
+      }
+
+      lastRows = rows;
+      renderTable(rows);
+      renderChart(rows, mode);
+      document.getElementById('infoText').textContent =
+        skipped > 0
+          ? `Selesai (${rows.length} data). ${skipped} input dilewati pada rekursif karena melebihi batas aman ${REC_LIMIT}.`
+          : `Selesai menguji ${rows.length} data.`;
+    }
+
+    function renderTable(rows) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = rows.map(r => `
+        <tr class="border-b">
+          <td class="p-2 font-medium">${r.n}</td>
+          <td class="p-2" title="${r.fibVal.toString()}">${formatFib(r.fibVal)}</td>
+          <td class="p-2 text-blue-700">${r.iterMs !== null ? r.iterMs.toFixed(4) : '-'}</td>
+          <td class="p-2 text-red-600">${r.recMs !== null ? r.recMs.toFixed(4) : '-'}</td>
+          <td class="p-2 text-gray-600">${r.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderChart(rows, mode) {
+      const ctx = document.getElementById('chartCanvas').getContext('2d');
+      if (chart) chart.destroy();
+
+      const datasets = [];
+      if (mode === 'both' || mode === 'iter') {
+        datasets.push({
+          label: 'Iteratif O(n)',
+          data: rows.map(r => r.iterMs),
+          borderColor: '#2563eb',
+          backgroundColor: '#2563eb',
+          tension: 0.2
+        });
+      }
+      if (mode === 'both' || mode === 'rec') {
+        datasets.push({
+          label: 'Rekursif O(2^n)',
+          data: rows.map(r => r.recMs),
+          borderColor: '#dc2626',
+          backgroundColor: '#dc2626',
+          tension: 0.2
+        });
+      }
+
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: rows.map(r => `n=${r.n}`),
+          datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              type: isLogScale ? 'logarithmic' : 'linear',
+              title: { display: true, text: 'Waktu (ms)' }
+            }
+          }
+        }
+      });
+    }
+
+    // Event listeners
+    document.getElementById('runListBtn').addEventListener('click', () => {
+      const list = document.getElementById('listN').value.split(',');
+      runBenchmark(list);
+    });
+
+    document.getElementById('runSingleBtn').addEventListener('click', () => {
+      const n = document.getElementById('singleN').value;
+      runBenchmark([n]);
+    });
+
+    document.getElementById('useCityBtn').addEventListener('click', () => {
+      const count = parseInt(document.getElementById('citySelect').value, 10);
+      const safeN = Math.min(count, REC_LIMIT);
+      document.getElementById('singleN').value = safeN;
+      runBenchmark([safeN]);
+    });
+
+    document.getElementById('toggleLogBtn').addEventListener('click', (e) => {
+      isLogScale = !isLogScale;
+      e.target.textContent = isLogScale ? 'Skala: Logaritmik' : 'Skala: Linear';
+      renderChart(lastRows, document.getElementById('mode').value);
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      if (!lastRows.length) return;
+      const csv = [
+        'n,fibonacci,iterative_ms,recursive_ms,keterangan',
+        ...lastRows.map(r => `${r.n},"${r.fibVal.toString()}",${r.iterMs ?? ''},${r.recMs ?? ''},"${r.note}"`)
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hasil_fibonacci.csv';
+      a.click();
+    });
+
+    document.getElementById('csvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = reader.result.split(/\r?\n/).filter(Boolean);
+        const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+        const cityIdx = headers.indexOf('city');
+        if (cityIdx === -1) return alert('Kolom City tidak ditemukan di CSV.');
+
+        const placeCols = headers.map((h, i) => h.startsWith('place_tourism') ? i : -1).filter(i => i !== -1);
+        const stats = {};
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.trim());
+          const city = cols[cityIdx];
+          if (!city) continue;
+          if (!stats[city]) stats[city] = new Set();
+          placeCols.forEach(idx => { if (cols[idx]) stats[city].add(cols[idx]); });
+        }
+
+        const select = document.getElementById('citySelect');
+        select.innerHTML = Object.entries(stats)
+          .map(([city, set]) => `<option value="${set.size}">${city} (${set.size} destinasi unik)</option>`)
+          .join('');
+      };
+      reader.readAsText(file);
+    });
+
+    // Jalan otomatis saat pertama dibuka
+    runBenchmark([1, 5, 10, 15, 20, 25, 30, 35]);
+  </script>
 </body>
 </html>
